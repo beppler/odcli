@@ -1,0 +1,4 @@
+/odcli
+/odcli.exe
+*.part-*
+coverage.out
