@@ -41,26 +41,103 @@ change it if you publish the project.
 
 ### Option A: device-code sign-in (recommended)
 
-1. Register an application in the
+You register your own application in Microsoft Entra ID once, then sign in from
+the terminal with a short code. No client secret is needed.
+
+1. **Register the application.** In the
    [Microsoft Entra admin center](https://entra.microsoft.com/) (or the Azure
-   portal) as a **public client / native app**.
-2. Under **Authentication**, enable **Allow public client flows**.
-3. Under **API permissions**, add the Microsoft Graph delegated permission
-   **Files.ReadWrite.All** and grant admin consent if your tenant requires it.
-4. Sign in and cache the token:
+   portal), go to **Identity → Applications → App registrations → New
+   registration**.
+   - **Name**: anything, for example `odcli`.
+   - **Supported account types**:
+     - *Any Entra ID Tenant + Personal Microsoft Accounts*: works for both
+       OneDrive personal and OneDrive for Business / SharePoint links. odcli
+       signs in personal accounts by default; work or school accounts pass
+       `--tenant` (step 5).
+     - *Accounts in this organizational directory only*: single-tenant, work
+       or school accounts only. Sign in with `--tenant <directory-tenant-id>`
+       (step 5).
 
-```sh
-odcli login --client-id <application-client-id>
-```
+     The portal may warn that "end users cannot grant consent to newly
+     registered multitenant apps without verified publishers". That applies to
+     work or school users in other organisations, not to personal accounts or
+     users in your own tenant.
+   - **Redirect URI**: choose **Public client/native (mobile & desktop)** and
+     enter `https://login.microsoftonline.com/common/oauth2/nativeclient`.
+     The device code flow never redirects to this address, but Microsoft
+     rejects sign-in (`AADSTS500113`) if the app has no redirect URI at all,
+     especially for personal Microsoft accounts. To add it after registering,
+     open **Authentication → Add a platform → Mobile and desktop
+     applications** and tick the `.../oauth2/nativeclient` URI.
 
-The command prints a URL and a short code. Open the URL, enter the code, and
-approve the requested permission. The token is cached under your user config
-directory (for example `~/.config/odcli/token.json`) with mode `0600` and is
-refreshed automatically.
+   Click **Register**.
+2. **Copy the IDs.** On the app's **Overview** page, copy the
+   **Application (client) ID**. For a single-tenant app, also copy the
+   **Directory (tenant) ID**.
+3. **Allow public client flows.** Open **Authentication** (shown as
+   **Authentication (Preview)** in the newer portal), go to **Settings** (called
+   **Advanced settings** in the older layout), turn on **Allow public client
+   flows**, and click **Save**.
+4. **Add the Graph permission.** Open **API permissions → Add a permission →
+   Microsoft Graph → Delegated permissions**, select **Files.ReadWrite.All**,
+   and click **Add permissions**. odcli also requests `offline_access`
+   automatically so it can refresh the token. If your tenant does not let users
+   consent to apps, an administrator must click **Grant admin consent for
+   &lt;tenant&gt;**.
+5. **Sign in and cache the token:**
 
-`--client-id` can also be supplied through `ONEDRIVE_CLIENT_ID`. Single-tenant
-app registrations should pass `--tenant <tenant-id>` to `login`; the tenant is
-stored with the cached token and reused when refreshing.
+   ```sh
+   # Personal Microsoft account (the default tenant is "consumers"):
+   odcli login --client-id <application-client-id>
+
+   # Work or school account, multi-tenant app registration:
+   odcli login --client-id <application-client-id> --tenant organizations
+
+   # Work or school account, single-tenant app registration:
+   odcli login --client-id <application-client-id> --tenant <directory-tenant-id>
+
+   # Or supply the client ID through the environment:
+   export ONEDRIVE_CLIENT_ID=<application-client-id>
+   odcli login
+   ```
+
+   The command prints a URL and a short code. Open the URL in any browser,
+   enter the code, sign in with the account that can access the shared links,
+   and approve the requested permission. The command finishes once sign-in
+   completes.
+6. **Token caching.** The token is stored in your user config directory with
+   mode `0600`:
+   - Linux: `~/.config/odcli/token.json`
+   - macOS: `~/Library/Application Support/odcli/token.json`
+   - Windows: `%AppData%\odcli\token.json`
+
+   It is refreshed automatically. The tenant and scopes used at sign-in are
+   stored with the token and reused when refreshing, so other commands never
+   need `--tenant`.
+7. **Check it works** by downloading a file from a link you can open:
+
+   ```sh
+   odcli download '<share-url>' -o -
+   ```
+8. **Sign out or switch accounts** with `odcli logout`, then run `odcli login`
+   again.
+
+Common sign-in errors:
+
+- `AADSTS7000218` (client secret required): **Allow public client flows** is
+  not enabled (step 3).
+- `AADSTS500113` (no reply address registered) or a message that
+  `redirect_uri` is required: add the redirect URI from step 1.
+- `AADSTS50194` or `AADSTS50020`: the account type chosen in step 1 does not
+  match the account or tenant you sign in with. Work or school accounts need
+  `--tenant organizations` or `--tenant <directory-tenant-id>`; or change
+  **Supported account types**.
+- `odcli login` never finishes with a personal account: Microsoft is still
+  waiting for sign-in to complete. Personal accounts are asked to sign in a
+  second time to finish the flow; complete that step. If it still waits, sign
+  in with the default `--tenant consumers` instead of `common`.
+- `AADSTS65001` (consent required): the permission has not been consented to;
+  ask an administrator to grant admin consent (step 4).
 
 ### Option B: use an existing access token
 
