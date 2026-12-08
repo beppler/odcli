@@ -51,7 +51,7 @@ func newRootCmd() *cobra.Command {
 	flags.StringVar(&opts.tokenFile, "token-file", "", "Path to the cached credentials file")
 	flags.StringVar(&opts.graphURL, "graph-url", defaultGraphURL, "Microsoft Graph base URL")
 	flags.StringVar(&opts.loginURL, "login-url", defaultLoginURL, "Microsoft identity platform base URL")
-	flags.StringVar(&opts.tenant, "tenant", "common", "Microsoft Entra tenant used for sign-in")
+	flags.StringVar(&opts.tenant, "tenant", "consumers", `Sign-in tenant: "consumers" for personal Microsoft accounts, "organizations" or a tenant ID for work or school accounts`)
 	flags.StringVar(&opts.clientID, "client-id", "", "Application (client) ID used for device-code sign-in")
 	flags.StringVar(&opts.scope, "scope", defaultScope, "OAuth scopes used for sign-in")
 	flags.BoolVarP(&opts.verbose, "verbose", "v", false, "Print HTTP requests made against Microsoft Graph")
