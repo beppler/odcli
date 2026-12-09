@@ -15,7 +15,7 @@ func newLoginCmd(opts *options) *cobra.Command {
 		Long: `Sign in to Microsoft Graph with the device code flow.
 
 A public client application registration is required. Enable "Allow public
-client flows" for the app and grant it the delegated Files.ReadWrite.All
+client flows" for the app and grant it the delegated Files.ReadWrite
 permission. See the README for the full setup instructions.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
