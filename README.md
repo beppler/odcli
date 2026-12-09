@@ -21,9 +21,11 @@ Available Commands:
 ## Requirements
 
 - Go 1.27 or newer to build.
-- A Microsoft Graph access token with the delegated `Files.ReadWrite.All`
-  permission. Both OneDrive personal and OneDrive for Business / SharePoint
-  sharing links are supported.
+- A Microsoft Graph access token with the delegated `Files.ReadWrite`
+  permission (your own files only). To use links to files other people shared
+  with you, sign in with `--scope "Files.ReadWrite.All offline_access"`.
+  Both OneDrive personal and OneDrive for Business / SharePoint sharing links
+  are supported.
 
 > Microsoft Graph requires authentication even when a sharing link itself opens
 > anonymously in a browser. For uploads, the link must also allow editing.
@@ -79,8 +81,9 @@ the terminal with a short code. No client secret is needed.
    **Advanced settings** in the older layout), turn on **Allow public client
    flows**, and click **Save**.
 4. **Add the Graph permission.** Open **API permissions → Add a permission →
-   Microsoft Graph → Delegated permissions**, select **Files.ReadWrite.All**,
-   and click **Add permissions**. odcli also requests `offline_access`
+   Microsoft Graph → Delegated permissions**, select **Files.ReadWrite**,
+   and click **Add permissions**. Remove the default **User.Read** permission;
+   odcli does not need it. odcli also requests `offline_access`
    automatically so it can refresh the token. If your tenant does not let users
    consent to apps, an administrator must click **Grant admin consent for
    &lt;tenant&gt;**.

@@ -25,7 +25,7 @@ func TestRefreshToken(t *testing.T) {
 			"client_id":     "client-id",
 			"grant_type":    "refresh_token",
 			"refresh_token": "refresh-token",
-			"scope":         "Files.ReadWrite.All offline_access",
+			"scope":         "Files.ReadWrite offline_access",
 		}
 		for key, want := range checks {
 			if got := r.Form.Get(key); got != want {
@@ -82,7 +82,7 @@ func TestRequestDeviceCode(t *testing.T) {
 		if got := r.Form.Get("client_id"); got != "client-id" {
 			t.Errorf("client_id = %q", got)
 		}
-		if got := r.Form.Get("scope"); got != "Files.ReadWrite.All offline_access" {
+		if got := r.Form.Get("scope"); got != "Files.ReadWrite offline_access" {
 			t.Errorf("scope = %q", got)
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -90,7 +90,7 @@ func TestRequestDeviceCode(t *testing.T) {
 	}))
 	defer server.Close()
 
-	code, err := RequestDeviceCode(context.Background(), server.Client(), server.URL, "common", "client-id", "Files.ReadWrite.All offline_access")
+	code, err := RequestDeviceCode(context.Background(), server.Client(), server.URL, "common", "client-id", "Files.ReadWrite offline_access")
 	if err != nil {
 		t.Fatal(err)
 	}

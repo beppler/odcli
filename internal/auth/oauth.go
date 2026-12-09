@@ -14,7 +14,7 @@ import (
 
 const (
 	// DefaultScope is the delegated permission set odcli needs.
-	DefaultScope    = "Files.ReadWrite.All offline_access"
+	DefaultScope    = "Files.ReadWrite offline_access"
 	deviceCodeGrant = "urn:ietf:params:oauth:grant-type:device_code"
 )
 
